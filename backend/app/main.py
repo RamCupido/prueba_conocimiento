@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.database import Base, engine, SessionLocal
 from app.models import User
 from app.auth import hash_password
-from app.routers import auth, users
+from app.routers import auth, users, projects, tasks, dashboard
 
 # Crear las tablas en la base de datos si no existen
 Base.metadata.create_all(bind=engine)
@@ -67,6 +67,9 @@ app.add_middleware(
 
 app.include_router(auth.router)
 app.include_router(users.router)
+app.include_router(projects.router)
+app.include_router(tasks.router)
+app.include_router(dashboard.router)
 
 
 @app.get("/api/health", tags=["Salud"])
