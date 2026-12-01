@@ -18,25 +18,25 @@ def create_initial_users():
         if db.query(User).count() == 0:
             admin_user = User(
                 username="admin",
-                full_name="Administrador SAE",
-                email="admin@sae.gob.ec",
+                full_name="Administrador Principal",
+                email="admin@local.gob.ec",
                 hashed_password=hash_password("admin123"),
                 role="admin",
                 is_active=True
             )
             member_1 = User(
-                username="cmorales",
-                full_name="Carlos Morales",
-                email="cmorales@sae.gob.ec",
-                hashed_password=hash_password("sae12345"),
+                username="rriofrio",
+                full_name="Ramses Riofrio",
+                email="rriofrio@local.gob.ec",
+                hashed_password=hash_password("ram12345"),
                 role="member",
                 is_active=True
             )
             member_2 = User(
-                username="agomez",
-                full_name="Ana Gómez",
-                email="agomez@sae.gob.ec",
-                hashed_password=hash_password("sae12345"),
+                username="pperez",
+                full_name="Pepito Perez",
+                email="pperez@local.gob.ec",
+                hashed_password=hash_password("pepito12345"),
                 role="member",
                 is_active=True
             )
@@ -51,8 +51,8 @@ create_initial_users()
 
 # Inicializar la aplicación FastAPI
 app = FastAPI(
-    title="Sistema de Gestión de Proyectos y Tareas - SAE",
-    description="API REST desarrollada con FastAPI y PostgreSQL para la prueba técnica.",
+    title="Prueba de Conociemiento",
+    description="API REST desarrollada con FastAPI y PostgreSQL para la prueba técnica",
     version="1.0.0"
 )
 

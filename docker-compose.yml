@@ -6,16 +6,16 @@ services:
     env_file:
       - .env
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-sae_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sae_local_dev_2026}
-      POSTGRES_DB: ${POSTGRES_DB:-sae_proyectos_db}
+      POSTGRES_USER: ${POSTGRES_USER:-administrator}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin123}
+      POSTGRES_DB: ${POSTGRES_DB:-prueba_conociemiento_db}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./database/init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sae_user} -d ${POSTGRES_DB:-sae_proyectos_db}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-administrator} -d ${POSTGRES_DB:-prueba_conociemiento_db}"]
       interval: 5s
       timeout: 5s
       retries: 5
