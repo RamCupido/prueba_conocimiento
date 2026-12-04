@@ -82,13 +82,6 @@ function LoginPage() {
           </button>
         </form>
 
-        <div className="login-hint">
-          <strong>Usuarios de prueba iniciales:</strong>
-          <br />
-          Admin: <code>admin</code> / <code>admin123</code>
-          <br />
-          Miembro: <code>cmorales</code> / <code>sae12345</code>
-        </div>
       </div>
     </div>
   );
