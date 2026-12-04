@@ -112,8 +112,32 @@ def test_tasks_tracking_and_filters():
 
     users = client.get("/api/users", headers=headers).json()
     user_id = users[1]["id"]
+    non_member_id = users[2]["id"]
 
-    # Crear tarea 1
+    # Agregar solo a user_id como integrante del proyecto
+    add_member = client.post(
+        f"/api/projects/{project_id}/members",
+        headers=headers,
+        json={"user_id": user_id, "member_role": "Evaluador"}
+    )
+    assert add_member.status_code == 201
+
+    # Intentar asignar una tarea a alguien que NO es integrante del proyecto -> DEBE FALLAR (400)
+    not_member_task = client.post(
+        "/api/tasks",
+        headers=headers,
+        json={
+            "title": "Tarea para no integrante",
+            "description": "Debe ser rechazada",
+            "project_id": project_id,
+            "responsible_id": non_member_id,
+            "status": "Pendiente",
+            "progress": 0
+        }
+    )
+    assert not_member_task.status_code == 400
+
+    # Crear tarea 1 con un integrante válido del proyecto
     task1 = client.post(
         "/api/tasks",
         headers=headers,
@@ -185,6 +209,13 @@ def test_cannot_finalize_project_with_incomplete_tasks():
 
     users = client.get("/api/users", headers=headers).json()
     user_id = users[1]["id"]
+
+    # Agregar a user_id como integrante del proyecto antes de asignarle la tarea
+    client.post(
+        f"/api/projects/{project_id}/members",
+        headers=headers,
+        json={"user_id": user_id, "member_role": "Responsable"}
+    )
 
     # Crear una tarea en estado "En revisión"
     task_id = client.post(

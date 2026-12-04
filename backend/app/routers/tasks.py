@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import Task, Project, User
+from app.models import Task, Project, ProjectMember, User
 from app.schemas import (
     ALLOWED_TASK_STATUSES,
     TaskCreate,
@@ -103,6 +103,17 @@ def create_task(
     if not responsible:
         raise HTTPException(status_code=404, detail="El usuario responsable no existe")
 
+    # Validar que el responsable pertenezca como integrante al proyecto
+    is_member = db.query(ProjectMember).filter(
+        ProjectMember.project_id == data.project_id,
+        ProjectMember.user_id == data.responsible_id
+    ).first()
+    if not is_member:
+        raise HTTPException(
+            status_code=400,
+            detail="El usuario seleccionado no es integrante de este proyecto. Agréguelo al proyecto primero."
+        )
+
     # Validar que el estado sea uno de los 4 permitidos
     if data.status not in ALLOWED_TASK_STATUSES:
         raise HTTPException(
@@ -148,6 +159,18 @@ def update_task(
         responsible = db.query(User).filter(User.id == data.responsible_id).first()
         if not responsible:
             raise HTTPException(status_code=404, detail="El usuario responsable no existe")
+
+        # Validar que el nuevo responsable también sea integrante del proyecto
+        is_member = db.query(ProjectMember).filter(
+            ProjectMember.project_id == task.project_id,
+            ProjectMember.user_id == data.responsible_id
+        ).first()
+        if not is_member:
+            raise HTTPException(
+                status_code=400,
+                detail="El usuario seleccionado no es integrante de este proyecto. Agréguelo al proyecto primero."
+            )
+
         task.responsible_id = data.responsible_id
 
     if data.status is not None:

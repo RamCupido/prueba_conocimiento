@@ -20,6 +20,8 @@ function TasksPage() {
   const [tasks, setTasks] = useState([]);
   const [projects, setProjects] = useState([]);
   const [users, setUsers] = useState([]);
+  const [projectMembers, setProjectMembers] = useState([]);
+  const [loadingMembers, setLoadingMembers] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -88,12 +90,36 @@ function TasksPage() {
     loadTasks({ project_id: "", status: "", responsible_id: "", search: "" });
   }, []);
 
+  // Cargar solo los integrantes del proyecto seleccionado para el campo "Responsable"
+  async function loadProjectMembers(selectedProjectId, keepResponsible = false) {
+    if (!selectedProjectId) {
+      setProjectMembers([]);
+      if (!keepResponsible) setResponsibleId("");
+      return;
+    }
+
+    setLoadingMembers(true);
+    try {
+      const response = await api.get(`/projects/${selectedProjectId}/members`);
+      setProjectMembers(response.data);
+      if (!keepResponsible) {
+        setResponsibleId("");
+      }
+    } catch (err) {
+      setProjectMembers([]);
+      setError("No se pudieron cargar los integrantes del proyecto seleccionado.");
+    } finally {
+      setLoadingMembers(false);
+    }
+  }
+
   function resetForm() {
     setEditingId(null);
     setTitle("");
     setDescription("");
     setProjectId("");
     setResponsibleId("");
+    setProjectMembers([]);
     setStatus("Pendiente");
     setProgress(0);
   }
@@ -104,6 +130,7 @@ function TasksPage() {
     setDescription(task.description || "");
     setProjectId(String(task.project_id));
     setResponsibleId(String(task.responsible_id));
+    loadProjectMembers(String(task.project_id), true);
     setStatus(task.status);
     setProgress(task.progress);
     setTrackingTask(null);
@@ -209,7 +236,11 @@ function TasksPage() {
               <label>Proyecto</label>
               <select
                 value={projectId}
-                onChange={(e) => setProjectId(e.target.value)}
+                onChange={(e) => {
+                  const newProjectId = e.target.value;
+                  setProjectId(newProjectId);
+                  loadProjectMembers(newProjectId, false);
+                }}
                 disabled={editingId !== null}
                 required
               >
@@ -223,16 +254,25 @@ function TasksPage() {
             </div>
 
             <div className="form-group">
-              <label>Responsable</label>
+              <label>Responsable (solo integrantes del proyecto)</label>
               <select
                 value={responsibleId}
                 onChange={(e) => setResponsibleId(e.target.value)}
+                disabled={!projectId || loadingMembers || projectMembers.length === 0}
                 required
               >
-                <option value="">-- Seleccione un responsable --</option>
-                {users.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.full_name} (@{u.username})
+                <option value="">
+                  {!projectId
+                    ? "-- Primero seleccione un proyecto --"
+                    : loadingMembers
+                    ? "Cargando integrantes..."
+                    : projectMembers.length === 0
+                    ? "-- Este proyecto no tiene integrantes --"
+                    : "-- Seleccione un responsable --"}
+                </option>
+                {projectMembers.map((m) => (
+                  <option key={m.user.id} value={m.user.id}>
+                    {m.user.full_name} (@{m.user.username}) - {m.member_role}
                   </option>
                 ))}
               </select>
